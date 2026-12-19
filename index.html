@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conditional Residual Decomposition for Distributed Image Compression (ICLR 2027). Reliability-aware deterministic reconstruction and controlled stochastic residual modeling.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Conditional Residual Decomposition for Distributed Image Compression">
+  <meta property="og:description" content="ICLR 2027 · Separating SI-predictable residual content from unresolved stochastic uncertainty in distributed image compression.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mommqq.github.io/CRDIC-project/">
+  <meta property="og:image" content="https://mommqq.github.io/CRDIC-project/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Conditional Residual Decomposition for Distributed Image Compression">
+  <meta name="twitter:description" content="ICLR 2027 · Conditional residual decomposition for distributed image compression.">
+  <meta name="twitter:image" content="https://mommqq.github.io/CRDIC-project/assets/og.png">
+  <title>CRDIC — Conditional Residual Decomposition for Distributed Image Compression</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+
+  <link rel="stylesheet" href="assets/style.css?v=20261219">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="container site-nav__inner">
+      <a class="site-nav__brand" href="#top">CRDIC</a>
+      <div class="site-nav__links">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#related-work">Related Work</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="paper-header" id="top">
+    <div class="container">
+      <div class="venue-line">ICLR 2027</div>
+      <h1 class="paper-title">Conditional Residual Decomposition for Distributed Image Compression</h1>
+
+      <div class="authors">
+        <a href="https://mommqq.github.io/guojunxu/">Guojun Xu</a>
+        <span>Yaning Xie</span>
+        <span>Mingyang Zhang</span>
+        <span>Tangzhi Teng</span>
+        <br>
+        <span>Jianwen Xiang</span>
+        <span>Yanchao Yang</span>
+        <a href="https://junwzhou.github.io/zh/">Junwei Zhou<sup>*</sup></a>
+      </div>
+
+      <p class="affiliations">Wuhan University of Technology, Wuhan, China</p>
+      <p class="emails">
+        <a href="mailto:guojunxu@whut.edu.cn">guojunxu@whut.edu.cn</a> ·
+        <a href="mailto:junweizhou@msn.cn">junweizhou@msn.cn</a>
+        <span style="margin-left:8px;font-family:var(--font-sans);">(*Corresponding author)</span>
+      </p>
+
+      <div class="action-bar">
+        <a class="pill-btn" href="https://openreview.net/forum?id=uC7jTkyBnD" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          Paper (OpenReview)
+        </a>
+        <!-- Replace aria-disabled / span with arXiv <a> once URL is available -->
+        <span class="pill-btn pill-btn--disabled" aria-disabled="true" title="arXiv link coming soon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          arXiv (Soon)
+        </span>
+        <a class="pill-btn" href="https://github.com/Mommqq/CRDIC" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.42.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Code
+        </a>
+        <a class="pill-btn pill-btn--outline" href="https://github.com/Mommqq/CRDIC/releases/tag/v1.0-weights" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Pretrained Weights
+        </a>
+        <a class="pill-btn pill-btn--outline" href="#bibtex">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          BibTeX
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Teaser Figure -->
+    <section class="section section--compact-top">
+      <div class="container">
+        <figure class="paper-figure paper-figure--narrow">
+          <div class="figure-frame" data-zoom data-caption="Figure 1. Conditional residual decomposition in distributed image compression (DIC).">
+            <img src="assets/figures/motivation.png" alt="Figure 1: Conditional residual decomposition in DIC">
+          </div>
+          <figcaption>
+            <strong>Figure 1.</strong> Conditional residual decomposition in DIC.
+            (a) The target representation leaves residual $U$, decomposed as $U = M + E$ after SI-assisted deterministic reconstruction.
+            (b)–(c) Deterministic reconstruction recovers $M$, while stochastic reconstruction models the remaining variation $E'$.
+            (d)–(e) Unconstrained stochastic correction can overlap with deterministically recoverable content; CRDIC enforces conditional orthogonality $E' \perp M \mid (T, S)$.
+            (f)–(g) Unlike generic residual generation, CRDIC estimates SI reliability $\rho$ to determine the remaining scale $\sigma_c$ for controlled stochastic restoration.
+            <a class="fig-pdf" href="assets/pdf/motivation.pdf" target="_blank" rel="noopener">[PDF]</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section class="section section--tinted" id="abstract">
+      <div class="container container--narrow">
+        <h2 class="section-title">Abstract</h2>
+        <div class="prose prose--justify">
+          <p>
+            In distributed image compression (DIC), the compressed target representation and decoder-only side information (SI) jointly determine the reconstruction. However, existing DIC methods do not explicitly characterize the residual that remains after the compressed target representation and SI have both been used. As a result, they do not distinguish the content that can be inferred from SI from the remaining residual that cannot be determined by the available conditions, motivating generative modeling.
+          </p>
+          <p>
+            To achieve this separation, we apply a conditional-expectation projection to the residual left by the compressed target representation, isolating the component predictable from SI from an orthogonal remainder after joint decoding. This orthogonal decomposition yields a variance partition in which the explained fraction defines SI reliability, while the remaining variance determines the minimum MSE of deterministic reconstruction.
+          </p>
+          <p>
+            Building on this decomposition, we propose a DIC method with <strong>Conditional Residual Decomposition (CRDIC)</strong>, which estimates how much the utilized SI reduces the residual left by the compressed target representation and converts this reduction into a spatial estimate of the residual remaining after joint decoding. The deterministic branch uses the SI-predictable residual component to refine the conditional reconstruction, while a stochastic branch models the remaining residual with an amplitude determined by its estimated scale. An antithetic odd projection further suppresses noise-independent corrections in the stochastic branch. Experiments on KITTI Stereo, Cityscapes, and InStereo2K demonstrate superior reconstruction fidelity and perceptual quality across multiple bitrates.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Method -->
+    <section class="section" id="method">
+      <div class="container">
+        <h2 class="section-title">Method</h2>
+
+        <div class="prose">
+          <p>
+            Given a target image $X$ encoded independently into a representation $T$ (at bitrate $R$) and a decoder-only side image $Y$ with features $S = h_y(Y)$, let $m_T = \mathbb{E}[X \mid T]$ be the target-only MMSE reconstruction and $U = X - m_T$ its residual with variance $V_T = \mathbb{E}[U^2 \mid T]$. Conditioning further on $S$ decomposes $U$ orthogonally:
+          </p>
+        </div>
+
+        <div class="container--narrow" style="margin:0 auto;">
+          <div class="eq-grid">
+            <div class="eq-block">
+              <span class="eq-label">Residual Decomposition</span>
+              $$M = \mathbb{E}[U \mid T, S], \qquad E = U - M$$
+              $$\mathbb{E}[ME \mid T] = 0$$
+            </div>
+            <div class="eq-block">
+              <span class="eq-label">Variance Partition &amp; Reliability</span>
+              $$V_T = V_S + V_{T,S}, \qquad \rho^2 = \frac{V_S}{V_T} = 1 - \frac{V_{T,S}}{V_T}$$
+              $$D_{\mathrm{det}}^{*} = V_{T,S} = (1 - \rho^2) V_T$$
+            </div>
+            <div class="eq-block">
+              <span class="eq-label">Controlled Stochastic Model</span>
+              $$\hat{X} = \mu + qE' = m_T + M + qE', \quad q \in [0, 1]$$
+              $$D(\rho, q) = D_{\mathrm{det}}^{*} + q^2 V_{T,S}$$
+            </div>
+            <div class="eq-block">
+              <span class="eq-label">Inference Control <span class="no-upper">($\tau \in [0, 1]$)</span></span>
+              $$\beta(\rho, \tau) = \rho + \tau(1 - \rho)$$
+              $$q^2(\rho, \tau) = \frac{\tau\,[2\rho + \tau(1 - \rho)]}{1 + \rho}$$
+            </div>
+          </div>
+        </div>
+
+        <figure class="paper-figure">
+          <div class="figure-frame" data-zoom data-caption="Figure 2. Overall architecture of CRDIC, including RACS (deterministic SI alignment and reliability estimation) and RGRM (reliability-guided stochastic residual modulation).">
+            <img src="assets/figures/model.png" alt="Figure 2: Overall architecture of CRDIC">
+          </div>
+          <figcaption>
+            <strong>Figure 2.</strong> Overall architecture of CRDIC. The target branch produces $X_b$ and multi-scale features from the transmitted bitstream only. Decoder-only SI is aligned and fused through the <strong>Reliability-Aware Correspondence Strategy (RACS)</strong>, which also predicts multi-scale reliability $\rho_l$ and determines the remaining scale $\sigma_c = \sigma_0\sqrt{1-\rho_0^2}$. <strong>Reliability-Guided Residual Modulation (RGRM)</strong> and an antithetic odd projection model a zero-mean residual $Z_\theta$, scaled analytically by $q(\rho_0, \tau)\sigma_c$ to produce $\hat{X}$.
+            <a class="fig-pdf" href="assets/pdf/model.pdf" target="_blank" rel="noopener">[PDF]</a>
+          </figcaption>
+        </figure>
+
+        <h3 class="section-subtitle" style="text-align:center;">Three-Stage Optimization</h3>
+        <div class="stages-row">
+          <div class="stage-item">
+            <div class="stage-item__tag">Stage 1</div>
+            <h4>Target-only Codec</h4>
+            <p>Train the mean-scale hyperprior codec from scratch without SI to produce base reconstruction $X_b$ and multi-scale features.</p>
+            <div class="stage-item__eq">$\mathcal{L}_{\mathrm{target}} = \lambda_R R + \mathcal{L}_{\mathrm{D}}(X, X_b)$</div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-item__tag">Stage 2</div>
+            <h4>SI-assisted Deterministic Path</h4>
+            <p>Freeze Stage 1. Optimize RACS, gated SI fusion, reliability prediction $\rho_l$, and Gaussian residual-scale calibration $\sigma_c$.</p>
+            <div class="stage-item__eq">$\mathcal{L}_{\mathrm{det}} = \lambda_D \mathcal{L}_{\mathrm{D}}(X, \mu_\theta) + \lambda_\rho \mathcal{L}_\rho + \lambda_N \mathcal{L}_{\mathrm{NLL}}$</div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-item__tag">Stage 3</div>
+            <h4>Stochastic Residual Branch</h4>
+            <p>Freeze Stages 1–2. Train only RGRM and the odd-projected residual generator with $\tau \sim \mathcal{U}(0, 1)$ using MSE and VGG-LPIPS.</p>
+            <div class="stage-item__eq">$\mathcal{L}_{\mathrm{stoch}} = \lambda_D^s \mathcal{L}_{\mathrm{D}}(X, \hat{X}) + \lambda_P^s \mathcal{L}_{\mathrm{P}}(X, \hat{X})$</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="section section--tinted" id="results">
+      <div class="container">
+        <h2 class="section-title">Experimental Results</h2>
+        <p class="section-lead">
+          Evaluated on KITTI Stereo ($128\times256$), Cityscapes ($128\times256$), and InStereo2K ($256\times256$) across multiple bitrates against DIC, multi-view, and single-image codecs. Validation-selected operating points: $\tau_k = 0.2$, $\tau_c = 0.4$, $\tau_i = 0.4$.
+        </p>
+
+        <figure class="paper-figure">
+          <div class="figure-frame" data-zoom data-caption="Figure 3. Rate–distortion–perception performance on KITTI Stereo, Cityscapes, and InStereo2K.">
+            <img src="assets/figures/main_performance.png" alt="Figure 3: Rate-distortion-perception performance">
+          </div>
+          <figcaption>
+            <strong>Figure 3.</strong> Rate–distortion–perception performance on KITTI Stereo, Cityscapes, and InStereo2K. $\uparrow$ indicates higher is better; $\downarrow$ indicates lower is better.
+            <a class="fig-pdf" href="assets/pdf/main_performance.pdf" target="_blank" rel="noopener">[PDF]</a>
+          </figcaption>
+        </figure>
+
+        <!-- Qualitative Comparison Grid with Dataset Tabs -->
+        <h3 class="section-subtitle" style="text-align:center; margin-top:44px;">Qualitative Comparisons</h3>
+        <p class="note-inline" style="margin-top:-4px; margin-bottom:16px;">Select a test pair to inspect reconstructions and enlarged local crops. Click any image to view at full resolution.</p>
+
+        <div class="tabs" role="tablist" data-tabs data-panels="qual-panels">
+          <button class="tab-btn is-active" role="tab" aria-selected="true" data-target="q-city-1516">Cityscapes #1516</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="q-city-1006">Cityscapes #1006</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="q-kitti-0042">KITTI #0042</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="q-kitti-0006">KITTI #0006</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="q-instereo-0022">InStereo2K #0022</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="q-instereo-0012">InStereo2K #0012</button>
+        </div>
+
+        <div id="qual-panels">
+          <!-- Cityscapes 1516 -->
+          <div class="tab-panel is-active" id="q-city-1516">
+            <div class="qual-grid">
+              <div class="qual-cell"><div class="qual-cell__name">Ground truth</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1516 — Ground truth" src="assets/qualitative/display/city_matched_1516/gt.png" alt="Ground truth"><div class="qual-cell__metrics">BPP<br>PSNR↑ · LPIPS↓</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">ATN</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1516 — ATN (0.0988 / 30.09 / 0.3082)" src="assets/qualitative/display/city_matched_1516/atn.png" alt="ATN"><div class="qual-cell__metrics">0.0988<br>30.09 · 0.3082</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">BiSIC</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1516 — BiSIC (0.0630 / 30.42 / 0.2695)" src="assets/qualitative/display/city_matched_1516/bisic.png" alt="BiSIC"><div class="qual-cell__metrics">0.0630<br>30.42 · 0.2695</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">MDIC</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1516 — MDIC (0.0478 / 26.96 / 0.1673)" src="assets/qualitative/display/city_matched_1516/mdic.png" alt="MDIC"><div class="qual-cell__metrics">0.0478<br>26.96 · 0.1673</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">CODIC</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1516 — CODIC (0.0775 / 31.71 / 0.1596)" src="assets/qualitative/display/city_matched_1516/codic.png" alt="CODIC"><div class="qual-cell__metrics">0.0775<br>31.71 · 0.1596</div></div>
+              <div class="qual-cell qual-cell--ours"><div class="qual-cell__name">CRDIC (Ours)</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1516 — CRDIC (0.0445 / 32.31 / 0.0898)" src="assets/qualitative/display/city_matched_1516/udic.png" alt="CRDIC"><div class="qual-cell__metrics">0.0445<br>32.31 · 0.0898</div></div>
+            </div>
+          </div>
+
+          <!-- Cityscapes 1006 -->
+          <div class="tab-panel" id="q-city-1006">
+            <div class="qual-grid">
+              <div class="qual-cell"><div class="qual-cell__name">Ground truth</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1006 — Ground truth" src="assets/qualitative/display/city_matched_1006/gt.png" alt="Ground truth"><div class="qual-cell__metrics">BPP<br>PSNR↑ · LPIPS↓</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">ATN</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1006 — ATN (0.0988 / 30.31 / 0.3063)" src="assets/qualitative/display/city_matched_1006/atn.png" alt="ATN"><div class="qual-cell__metrics">0.0988<br>30.31 · 0.3063</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">BiSIC</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1006 — BiSIC (0.0630 / 31.17 / 0.2502)" src="assets/qualitative/display/city_matched_1006/bisic.png" alt="BiSIC"><div class="qual-cell__metrics">0.0630<br>31.17 · 0.2502</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">MDIC</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1006 — MDIC (0.0728 / 30.47 / 0.2911)" src="assets/qualitative/display/city_matched_1006/mdic.png" alt="MDIC"><div class="qual-cell__metrics">0.0728<br>30.47 · 0.2911</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">CODIC</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1006 — CODIC (0.0775 / 33.73 / 0.1237)" src="assets/qualitative/display/city_matched_1006/codic.png" alt="CODIC"><div class="qual-cell__metrics">0.0775<br>33.73 · 0.1237</div></div>
+              <div class="qual-cell qual-cell--ours"><div class="qual-cell__name">CRDIC (Ours)</div><img class="qual-cell__img" data-zoom data-caption="Cityscapes #1006 — CRDIC (0.0350 / 34.48 / 0.0933)" src="assets/qualitative/display/city_matched_1006/udic.png" alt="CRDIC"><div class="qual-cell__metrics">0.0350<br>34.48 · 0.0933</div></div>
+            </div>
+          </div>
+
+          <!-- KITTI 0042 -->
+          <div class="tab-panel" id="q-kitti-0042">
+            <div class="qual-grid">
+              <div class="qual-cell"><div class="qual-cell__name">Ground truth</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0042 — Ground truth" src="assets/qualitative/display/kitti_matched_0042/gt.png" alt="Ground truth"><div class="qual-cell__metrics">BPP<br>PSNR↑ · LPIPS↓</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">ATN</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0042 — ATN (0.0909 / 25.38 / 0.4033)" src="assets/qualitative/display/kitti_matched_0042/atn.png" alt="ATN"><div class="qual-cell__metrics">0.0909<br>25.38 · 0.4033</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">BiSIC</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0042 — BiSIC (0.0678 / 25.88 / 0.3295)" src="assets/qualitative/display/kitti_matched_0042/bisic.png" alt="BiSIC"><div class="qual-cell__metrics">0.0678<br>25.88 · 0.3295</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">MDIC</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0042 — MDIC (0.0836 / 24.06 / 0.3731)" src="assets/qualitative/display/kitti_matched_0042/mdic.png" alt="MDIC"><div class="qual-cell__metrics">0.0836<br>24.06 · 0.3731</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">CODIC</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0042 — CODIC (0.0652 / 26.46 / 0.1676)" src="assets/qualitative/display/kitti_matched_0042/codic.png" alt="CODIC"><div class="qual-cell__metrics">0.0652<br>26.46 · 0.1676</div></div>
+              <div class="qual-cell qual-cell--ours"><div class="qual-cell__name">CRDIC (Ours)</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0042 — CRDIC (0.0538 / 30.33 / 0.1339)" src="assets/qualitative/display/kitti_matched_0042/udic.png" alt="CRDIC"><div class="qual-cell__metrics">0.0538<br>30.33 · 0.1339</div></div>
+            </div>
+          </div>
+
+          <!-- KITTI 0006 -->
+          <div class="tab-panel" id="q-kitti-0006">
+            <div class="qual-grid">
+              <div class="qual-cell"><div class="qual-cell__name">Ground truth</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0006 — Ground truth" src="assets/qualitative/display/kitti_matched_0006/gt.png" alt="Ground truth"><div class="qual-cell__metrics">BPP<br>PSNR↑ · LPIPS↓</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">ATN</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0006 — ATN (0.0421 / 20.72 / 0.4217)" src="assets/qualitative/display/kitti_matched_0006/atn.png" alt="ATN"><div class="qual-cell__metrics">0.0421<br>20.72 · 0.4217</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">BiSIC</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0006 — BiSIC (0.0318 / 20.43 / 0.4035)" src="assets/qualitative/display/kitti_matched_0006/bisic.png" alt="BiSIC"><div class="qual-cell__metrics">0.0318<br>20.43 · 0.4035</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">MDIC</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0006 — MDIC (0.0556 / 19.48 / 0.2113)" src="assets/qualitative/display/kitti_matched_0006/mdic.png" alt="MDIC"><div class="qual-cell__metrics">0.0556<br>19.48 · 0.2113</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">CODIC</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0006 — CODIC (0.0750 / 20.03 / 0.3122)" src="assets/qualitative/display/kitti_matched_0006/codic.png" alt="CODIC"><div class="qual-cell__metrics">0.0750<br>20.03 · 0.3122</div></div>
+              <div class="qual-cell qual-cell--ours"><div class="qual-cell__name">CRDIC (Ours)</div><img class="qual-cell__img" data-zoom data-caption="KITTI Stereo #0006 — CRDIC (0.0543 / 22.50 / 0.2047)" src="assets/qualitative/display/kitti_matched_0006/udic.png" alt="CRDIC"><div class="qual-cell__metrics">0.0543<br>22.50 · 0.2047</div></div>
+            </div>
+          </div>
+
+          <!-- InStereo2K 0022 -->
+          <div class="tab-panel" id="q-instereo-0022">
+            <div class="qual-grid">
+              <div class="qual-cell"><div class="qual-cell__name">Ground truth</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0022 — Ground truth" src="assets/qualitative/display/instereo_matched_0022/gt.png" alt="Ground truth"><div class="qual-cell__metrics">BPP<br>PSNR↑ · LPIPS↓</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">ATN</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0022 — ATN (0.0465 / 27.05 / 0.4343)" src="assets/qualitative/display/instereo_matched_0022/atn.png" alt="ATN"><div class="qual-cell__metrics">0.0465<br>27.05 · 0.4343</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">BiSIC</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0022 — BiSIC (0.0424 / 25.68 / 0.4389)" src="assets/qualitative/display/instereo_matched_0022/bisic.png" alt="BiSIC"><div class="qual-cell__metrics">0.0424<br>25.68 · 0.4389</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">MDIC</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0022 — MDIC (0.0709 / 28.82 / 0.1971)" src="assets/qualitative/display/instereo_matched_0022/mdic.png" alt="MDIC"><div class="qual-cell__metrics">0.0709<br>28.82 · 0.1971</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">CODIC</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0022 — CODIC (0.0619 / 26.37 / 0.3193)" src="assets/qualitative/display/instereo_matched_0022/codic.png" alt="CODIC"><div class="qual-cell__metrics">0.0619<br>26.37 · 0.3193</div></div>
+              <div class="qual-cell qual-cell--ours"><div class="qual-cell__name">CRDIC (Ours)</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0022 — CRDIC (0.0146 / 29.25 / 0.1320)" src="assets/qualitative/display/instereo_matched_0022/udic.png" alt="CRDIC"><div class="qual-cell__metrics">0.0146<br>29.25 · 0.1320</div></div>
+            </div>
+          </div>
+
+          <!-- InStereo2K 0012 -->
+          <div class="tab-panel" id="q-instereo-0012">
+            <div class="qual-grid">
+              <div class="qual-cell"><div class="qual-cell__name">Ground truth</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0012 — Ground truth" src="assets/qualitative/display/instereo_matched_0012/gt.png" alt="Ground truth"><div class="qual-cell__metrics">BPP<br>PSNR↑ · LPIPS↓</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">ATN</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0012 — ATN (0.0465 / 28.29 / 0.4277)" src="assets/qualitative/display/instereo_matched_0012/atn.png" alt="ATN"><div class="qual-cell__metrics">0.0465<br>28.29 · 0.4277</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">BiSIC</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0012 — BiSIC (0.0424 / 27.22 / 0.4368)" src="assets/qualitative/display/instereo_matched_0012/bisic.png" alt="BiSIC"><div class="qual-cell__metrics">0.0424<br>27.22 · 0.4368</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">MDIC</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0012 — MDIC (0.0706 / 29.59 / 0.1997)" src="assets/qualitative/display/instereo_matched_0012/mdic.png" alt="MDIC"><div class="qual-cell__metrics">0.0706<br>29.59 · 0.1997</div></div>
+              <div class="qual-cell"><div class="qual-cell__name">CODIC</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0012 — CODIC (0.0619 / 25.54 / 0.3157)" src="assets/qualitative/display/instereo_matched_0012/codic.png" alt="CODIC"><div class="qual-cell__metrics">0.0619<br>25.54 · 0.3157</div></div>
+              <div class="qual-cell qual-cell--ours"><div class="qual-cell__name">CRDIC (Ours)</div><img class="qual-cell__img" data-zoom data-caption="InStereo2K #0012 — CRDIC (0.0110 / 29.61 / 0.1671)" src="assets/qualitative/display/instereo_matched_0012/udic.png" alt="CRDIC"><div class="qual-cell__metrics">0.0110<br>29.61 · 0.1671</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quantitative Complexity Table -->
+        <div style="margin-top:46px;">
+          <h3 class="section-subtitle" style="text-align:center; margin-top:0;">Complexity &amp; BD-Metrics</h3>
+          <p class="table-caption"><strong>Table 1.</strong> Complexity and BD-Metric comparison on KITTI Stereo ($128\times256$, batch size 1, arithmetic coding excluded). BD-Metrics are computed relative to LDMIC. CRDIC decodes ~<strong>18.7×</strong> faster than MDIC and ~<strong>23.2×</strong> faster than CODIC.</p>
+          <div class="table-wrap">
+            <table class="booktabs">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="left">Method</th>
+                  <th colspan="2" class="group-head">Params. (M)</th>
+                  <th rowspan="2">FLOPs (G)</th>
+                  <th colspan="2" class="group-head">Time (s)</th>
+                  <th colspan="2" class="group-head">BD-Metric</th>
+                </tr>
+                <tr class="subhead">
+                  <th>Enc.</th><th>Dec.</th>
+                  <th>Enc.</th><th>Dec.</th>
+                  <th>BD-LPIPS ↓</th><th>BD-PSNR ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="left">NDIC</td><td>17.40</td><td>7.63</td><td>19.88</td><td>0.0115 ± 0.0010</td><td>0.0042 ± 0.0001</td><td>0.1063</td><td>0.5940</td></tr>
+                <tr><td class="left">ATN</td><td>8.70</td><td>21.01</td><td>322.53</td><td>0.0115 ± 0.0010</td><td>0.0246 ± 0.0014</td><td>−0.0212</td><td>1.0896</td></tr>
+                <tr><td class="left">NDSC</td><td><strong>0.93</strong></td><td><strong>1.66</strong></td><td>16.40</td><td><strong>0.0016 ± 0.0001</strong></td><td><strong>0.0032 ± 0.0002</strong></td><td>−0.0778</td><td>2.1922</td></tr>
+                <tr><td class="left">LDMIC</td><td>7.73</td><td>5.96</td><td>21.22</td><td>0.0062 ± 0.0004</td><td>0.0073 ± 0.0008</td><td>0.0000</td><td>0.0000</td></tr>
+                <tr><td class="left">SASIC</td><td>3.58</td><td>3.01</td><td>108.72</td><td>0.0342 ± 0.0032</td><td>0.0139 ± 0.0005</td><td>−0.0058</td><td>1.6510</td></tr>
+                <tr><td class="left">ECSIC</td><td>15.08</td><td>10.67</td><td><strong>7.26</strong></td><td>0.0102 ± 0.0025</td><td>0.0052 ± 0.0003</td><td>−0.0330</td><td>1.9554</td></tr>
+                <tr><td class="left">BiSIC</td><td>51.20</td><td>27.02</td><td>130.26</td><td>0.1055 ± 0.0011</td><td>0.0100 ± 0.0017</td><td>−0.0495</td><td>1.6185</td></tr>
+                <tr><td class="left">CAMSIC</td><td>48.53</td><td>7.34</td><td>235.99</td><td>0.2039 ± 0.0071</td><td>0.2240 ± 0.0112</td><td>0.0334</td><td>1.6451</td></tr>
+                <tr class="midrule"><td class="left">MDIC (5 steps)</td><td>5.87</td><td>1281.61</td><td>827.04</td><td>0.0120 ± 0.0010</td><td>0.4610 ± 0.0020</td><td>−0.2032</td><td>0.9528</td></tr>
+                <tr><td class="left">CODIC (50 steps)</td><td>11.38</td><td>59.63</td><td>2467.35</td><td>0.0074 ± 0.0005</td><td>0.5700 ± 0.0048</td><td>−0.0368</td><td>0.9888</td></tr>
+                <tr class="ours"><td class="left">CRDIC (Ours)</td><td>2.75</td><td>12.20</td><td>71.14</td><td>0.0033 ± 0.0001</td><td>0.0246 ± 0.0004</td><td><strong>−0.2109</strong></td><td><strong>3.9478</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analysis & Appendix Figures -->
+    <section class="section" id="analysis">
+      <div class="container">
+        <h2 class="section-title">Analysis &amp; Validation</h2>
+
+        <figure class="paper-figure">
+          <div class="figure-frame" data-zoom data-caption="Figure 4. Controlled stochastic reconstruction on KITTI Stereo across restoration levels τ and SI conditions.">
+            <img src="assets/figures/control_3d.png" alt="Figure 4: Controlled stochastic reconstruction on KITTI Stereo">
+          </div>
+          <figcaption>
+            <strong>Figure 4.</strong> Controlled stochastic reconstruction on KITTI Stereo. (a) PSNR and (b) LPIPS across restoration levels $\tau$ at four fixed bitrates: increasing $\tau$ from $0$ to $0.2$ reduces LPIPS by $0.0146$–$0.0382$ with only $0.065$–$0.077$ dB PSNR drop, without changing the target bitstream or retraining. (c)–(d) PSNR and LPIPS under varying decoder-side SI conditions at $\tau = 0.2$.
+            <a class="fig-pdf" href="assets/pdf/control_3d.pdf" target="_blank" rel="noopener">[PDF]</a>
+          </figcaption>
+        </figure>
+
+        <h3 class="section-subtitle" style="text-align:center; margin-top:42px;">Additional Empirical Studies</h3>
+        <div class="tabs" role="tablist" data-tabs data-panels="analysis-panels">
+          <button class="tab-btn is-active" role="tab" aria-selected="true" data-target="an-val">Decomposition</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="an-spatial">Spatial Residuals</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="an-deg">SI Degradation</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="an-metrics">DISTS / KID / NIQE</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="an-diag">Stochastic Diagnostics</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-target="an-app">Applications</button>
+        </div>
+
+        <div id="analysis-panels">
+          <div class="tab-panel is-active" id="an-val">
+            <figure class="paper-figure" style="margin-top:0;">
+              <div class="figure-frame" data-zoom data-caption="Validation of the conditional residual decomposition on KITTI Stereo, Cityscapes, and InStereo2K.">
+                <img src="assets/figures/theory_validation.png" alt="Validation of conditional residual decomposition">
+              </div>
+              <figcaption>
+                Empirical validation of $V_U \approx V_M + V_E$, reliability $\rho$, and remaining residual scale $\sigma_c$ across KITTI Stereo, Cityscapes, and InStereo2K. Pooled cross-moment ratios $\kappa_{ME}$ are $-0.038$, $0.0002$, and $-0.015$ (correlations $0.965$, $0.960$, $0.960$), confirming approximate orthogonality.
+                <a class="fig-pdf" href="assets/pdf/theory_validation.pdf" target="_blank" rel="noopener">[PDF]</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="an-spatial">
+            <figure class="paper-figure paper-figure--narrow" style="margin-top:0;">
+              <div class="figure-frame" data-zoom data-caption="Spatial examples of conditional residual decomposition (X, U, M, E) and Stage-3 stochastic corrections.">
+                <img src="assets/figures/residual_decomp.png" alt="Spatial conditional residual decomposition examples">
+              </div>
+              <figcaption>
+                Spatial examples of $X$, $U = X - X_b$, $M = \mu_\theta - X_b$, and $E = X - \mu_\theta$ across all three datasets, together with Stage-3 correction magnitude $|\hat{X}_3 - \mu_\theta|$ and fine-scale LPIPS gain $G_3$.
+                <a class="fig-pdf" href="assets/pdf/residual_decomp.pdf" target="_blank" rel="noopener">[PDF]</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="an-deg">
+            <figure class="paper-figure" style="margin-top:0;">
+              <div class="figure-frame" data-zoom data-caption="Reconstruction quality under degraded decoder-side SI on InStereo2K.">
+                <img src="assets/figures/si_degradation.png" alt="SI degradation robustness comparison on InStereo2K">
+              </div>
+              <figcaption>
+                Robustness under matched, absent, mismatched, shifted, blurred, and noisy SI on InStereo2K relative to matched-SI CRDIC ($\tau = 0$). Under Gaussian blur ($\sigma = 2$), CRDIC maintains BD-PSNR advantages of $3.17$, $6.39$, and $6.90$ dB over NDSC, CODIC, and MDIC.
+                <a class="fig-pdf" href="assets/pdf/si_degradation.pdf" target="_blank" rel="noopener">[PDF]</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="an-metrics">
+            <figure class="paper-figure paper-figure--narrow" style="margin-top:0;">
+              <div class="figure-frame" data-zoom data-caption="Additional rate-perception metrics: DISTS, KID, and NIQE.">
+                <img src="assets/figures/appendix_perception.png" alt="Additional rate-perception metrics DISTS KID NIQE">
+              </div>
+              <figcaption>
+                Additional rate–perception results on KITTI Stereo, Cityscapes, and InStereo2K. Lower DISTS, KID, and NIQE indicate better perceptual quality.
+                <a class="fig-pdf" href="assets/pdf/appendix_perception.pdf" target="_blank" rel="noopener">[PDF]</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="an-diag">
+            <figure class="paper-figure paper-figure--narrow" style="margin-top:0;">
+              <div class="figure-frame" data-zoom data-caption="Mean-offset ratio and rank distribution comparing full CRDIC with w/o odd projection.">
+                <img src="assets/figures/stochastic_limits.png" alt="Stochastic residual diagnostics on InStereo2K">
+              </div>
+              <figcaption>
+                Stochastic residual diagnostics on InStereo2K ($K=32$ samples at $\tau=1$): (a) mean-offset ratio $B_\mu$ vs. $\rho_{\mathrm{meas}}$ and (b) rank distribution of $E$. The antithetic odd projection keeps stochastic corrections centered around $\mu_\theta$.
+                <a class="fig-pdf" href="assets/pdf/stochastic_limits.pdf" target="_blank" rel="noopener">[PDF]</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="an-app">
+            <figure class="paper-figure" style="margin-top:0;">
+              <div class="figure-frame" data-zoom data-caption="Practical applications of asymmetric distributed image compression.">
+                <img src="assets/figures/application.png" alt="Practical applications of asymmetric DIC">
+              </div>
+              <figcaption>
+                Representative asymmetric DIC scenarios: (a) multi-camera surveillance and distributed sensing with cached reference views, and (b) distributed cloud image storage using retrieved database images as decoder-only SI.
+                <a class="fig-pdf" href="assets/pdf/application.pdf" target="_blank" rel="noopener">[PDF]</a>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Related Work from Our Group -->
+    <section class="section section--tinted" id="related-work">
+      <div class="container container--narrow">
+        <h2 class="section-title">Related Work from Our Group</h2>
+        <p class="section-lead" style="margin-bottom:20px;">
+          If you are interested in distributed image compression, please also check out our prior works:
+        </p>
+
+        <div class="related-list">
+          <div class="related-item">
+            <div class="related-item__body">
+              <span class="related-item__venue">IEEE TMM 2026</span><strong>CODIC</strong>
+              <div class="related-item__title">CODIC: Distributed Image Compression with Distortion-Perception Co-Optimization</div>
+              <p class="related-item__authors">Guojun Xu, Cheng Tan, Jianwen Xiang, Junwei Zhou</p>
+            </div>
+            <div class="related-item__links">
+              <a href="https://github.com/Mommqq/CODIC" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://doi.org/10.1109/TMM.2026.3718254" target="_blank" rel="noopener">DOI</a>
+            </div>
+          </div>
+
+          <div class="related-item">
+            <div class="related-item__body">
+              <span class="related-item__venue">CVPR 2026</span><strong>MDIC</strong>
+              <div class="related-item__title">Distributed Image Compression with Multimodal Side Information at Extremely Low Bitrates</div>
+              <p class="related-item__authors">Guojun Xu, Mingyang Zhang, Jianwen Xiang, Cheng Tan, Yanchao Yang, Junwei Zhou</p>
+            </div>
+            <div class="related-item__links">
+              <a href="https://github.com/Mommqq/MDIC" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+
+          <div class="related-item">
+            <div class="related-item__body">
+              <span class="related-item__venue">DCC</span><strong>SPDIC</strong>
+              <div class="related-item__title">Perceptual Distributed Image Compression via Controlled Stochastic Reconstruction</div>
+              <p class="related-item__authors">Guojun Xu, Jianwen Xiang, Yaning Xie, Yanchao Yang, Junwei Zhou</p>
+            </div>
+            <div class="related-item__links">
+              <a href="https://github.com/Mommqq/SPDIC" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://mommqq.github.io/SPDIC-Demo/" target="_blank" rel="noopener">Project Page</a>
+              <span class="muted-tag">arXiv (Soon)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX -->
+    <section class="section" id="bibtex">
+      <div class="container container--narrow">
+        <h2 class="section-title">Citation</h2>
+        <div class="bibtex-box">
+          <button class="copy-btn" id="copy-bibtex" type="button">Copy</button>
+          <pre><code id="bibtex-code">@inproceedings{xu2027crdic,
+  title     = {Conditional Residual Decomposition for
+               Distributed Image Compression},
+  author    = {Xu, Guojun and Xie, Yaning and Zhang, Mingyang and
+               Teng, Tangzhi and Xiang, Jianwen and
+               Yang, Yanchao and Zhou, Junwei},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>CRDIC · Wuhan University of Technology</div>
+      <div>
+        <a href="https://junwzhou.github.io/zh/" target="_blank" rel="noopener">Team Homepage</a> ·
+        <a href="https://mommqq.github.io/guojunxu/" target="_blank" rel="noopener">Author Homepage</a> ·
+        <a href="https://github.com/Mommqq/CRDIC" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure preview">
+    <button class="lightbox__close" type="button" aria-label="Close preview">×</button>
+    <div class="lightbox__inner">
+      <img class="lightbox__img" src="" alt="">
+      <div class="lightbox__caption"></div>
+    </div>
+  </div>
+
+  <script src="assets/main.js?v=20261219"></script>
+</body>
+</html>
